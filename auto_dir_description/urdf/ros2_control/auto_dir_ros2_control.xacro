@@ -52,8 +52,8 @@
                 <!-- Leave false: directions are fixed in config.h (bench tells you which flags to flip). -->
                 <param name="invert_left">false</param>
                 <param name="invert_right">false</param>
-                <!-- TODO(group): rad/s, from autotune's last lines (70% of the measured top speed). -->
-                <param name="max_wheel_speed">4.4</param>
+                <!-- 70% of 4.89 rad/s, the speed at PWM 150 (autotune --max-pwm 150, 2 Dec 2026); raise after re-tuning without the cap. -->
+                <param name="max_wheel_speed">3.4</param>
                 <param name="stale_warn_ms">100</param>
                 <!-- Long enough to ride out a Nano reboot (bootloader + handshake). -->
                 <param name="stale_error_ms">2000</param>

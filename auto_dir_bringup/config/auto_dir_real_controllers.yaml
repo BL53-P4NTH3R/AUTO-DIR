@@ -25,10 +25,10 @@ diff_drive_controller:
     position_feedback: true    # odometry from wheel positions (encoder counts), not velocities
     cmd_vel_timeout: 0.5       # stop if /cmd_vel goes quiet (the Nano's own watchdog is 0.3 s)
 
-    # Limits. TODO(group): from autotune's last lines. Placeholder: max_wheel_speed 4.4 rad/s (the xacro) x wheel radius = 0.143 m/s, so 0.14 m/s here; angular = that / (separation / 2).
-    linear.x.max_velocity: 0.14
-    linear.x.min_velocity: -0.14
+    # Limits from autotune (2 Dec 2026, --max-pwm 150): 3.4 rad/s x 0.0325 m = 0.11 m/s; angular = 0.11 / 0.111.
+    linear.x.max_velocity: 0.11
+    linear.x.min_velocity: -0.11
     linear.x.max_acceleration: 0.4
-    angular.z.max_velocity: 1.26
-    angular.z.min_velocity: -1.26
+    angular.z.max_velocity: 0.95
+    angular.z.min_velocity: -0.95
     angular.z.max_acceleration: 4.0

@@ -59,3 +59,20 @@ Robot on a box, wheels off the ground, battery charged, for every step that turn
 - **Carried over from your firmware:** CPR 3960 on both wheels (your odometry already confirms it), now in `firmware/auto_dir_arduino/config.h` and the ros2_control xacro. Your old kp 120 / ki 100 belonged to the old controller (no feed-forward, 30 Hz) and don't transfer; the new firmware starts from MoSH-B's tuned gains (same motors) until you run `mbp_tune.py autotune`.
 - **Next on the robot:** flash `firmware/auto_dir_arduino` (115200 baud from now on, not 57600), run `mbp_tune.py bench` once to confirm directions (CPR is already set), then `autotune` on a charged battery.
 - **Removed:** `auto_dir_arduino_bridge/` (replaced by `firmware/auto_dir_arduino`, which talks MBP v1), the stale pre-expanded `.urdf` files and the millimetre-scale `sdf/`. They remain in git history.
+
+### On the robot (2 Dec 2026)
+
+| Step | Result |
+|---|---|
+| Serial console on the Pi's UART | removed (cmdline.txt, serial-getty@ttyS0); see mbp_bridge_kit/docs/pi_serial_console_fix.pdf |
+| Flash | over the Nano's USB with the Pi wires unplugged (they block uploads); new bootloader (ATmega328P) |
+| Firmware check | 115200 on the Pi UART; CPR 3960/3960; MoSH-B default gains loaded |
+| Directions | both wheels forward with counts up, both reverse: all flags 0 |
+| Link check (mbp_check) | PASS at low power |
+| Autotune | stopped: the Pi under-volts at full motor power (kernel: Undervoltage detected), the mini-UART loses its baud rate and the link drops for 0.3-1.3 s. Fix: separate 5 V supply for the Pi, and dtoverlay=disable-bt so the Nano is on /dev/ttyAMA0 |
+| Measured on the way | top speed about 8.2-8.4 rad/s (battery); motors start moving at PWM 45-60 |
+| UART switched to /dev/ttyAMA0 (disable-bt) | link check PASS; autotune rerun: the Pi browned out and rebooted under full motor load. A separate 5 V supply for the Pi is needed before tuning and driving |
+| Cause of the failed autotunes | the Pi on the shared motor battery under-volts at high motor current (link dropouts, then a brown-out); the last no-motion run was a loose connection |
+| Until the demo | autotune with the motor power capped (`--max-pwm`); after the demo, give the Pi its own 5 V supply and re-tune without the cap |
+| Autotune (2 Dec 2026, `--max-pwm 150`, Pi on the shared battery) | **PASSED**, first gain set, median of 3; saved in EEPROM. Left kp 20.6 ki 130.8, FF 33 + 15.6 w + 1.77 w²; right kp 21.6 ki 130.4, FF 29 + 19.3 w + 1.14 w². Speed at PWM 150: 4.89 / 4.96 rad/s |
+| Limits (until the cap is lifted) | `max_wheel_speed` 3.4 rad/s; 0.11 m/s, 0.95 rad/s. The link on /dev/ttyAMA0 held through 11 Pi under-voltage events |
