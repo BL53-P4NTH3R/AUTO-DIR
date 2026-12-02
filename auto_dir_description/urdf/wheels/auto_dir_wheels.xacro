@@ -1,116 +1,52 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Drive wheel: mesh visuals, cylinder collision, solid-cylinder inertia from the yaml mass -->
+  <xacro:macro name="drive_wheel" params="link joint xyz **visuals">
+    <link name="${link}">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="${wheel_mass}"/>
+        <inertia ixx="${wheel_mass * (3 * wheel_radius**2 + wheel_width**2) / 12}" iyy="${0.5 * wheel_mass * wheel_radius**2}" izz="${wheel_mass * (3 * wheel_radius**2 + wheel_width**2) / 12}" ixy="0.0" ixz="0.0" iyz="0.0"/>
+      </inertial>
+      <xacro:insert_block name="visuals"/>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+    </link>
 
-  <link name="_mm_wheel_left_layout">
-    <inertial>
-      <origin xyz="0.00000159847 -0.00013373383 -0.00000004672" rpy="0 0 0" />
-      <mass value="${_mm_wheel_left_layout_mass}" />
-      <inertia ixx="0.0000194808089655183944702" ixy="-0.0000000001446657646665155" ixz="-0.0000000000294143313422865"
-        iyy="0.0000338747148996596412659" iyz="0.0000000000037501877010495" izz="0.0000194823515448866081238" />
-    </inertial>
-    <visual name="_mm_wheel_left_layout_visual">
-      <origin xyz="-0.05079001427 -0.111 0.01800000048" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="${mesh_prefix}/_mm_wheel_left_layout.stl" scale="${scale}" />
-      </geometry>
-      <material name="default" />
-    </visual>
-    <collision name="_mm_wheel_left_layout_collision">
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <box size="0.06499992371 0.0263999939 0.06499986267" />
-      </geometry>
-    </collision>
-  </link>
-  <joint name="_mm_wheel_left_layout_joint" type="continuous">
-    <parent link="Octagonal_inspection_chassis" />
-    <child link="_mm_wheel_left_layout" />
-    <origin xyz="0.05079001427 0.111 -0.06500000048" rpy="3.14159265359 0 0" />
-    <axis xyz="0 1 0" />
-  </joint>
+    <joint name="${joint}" type="continuous">
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <parent link="base_link"/>
+      <child link="${link}"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="10" velocity="10"/>
+    </joint>
+  </xacro:macro>
 
-  <link name="_mm_wheel_right_layout">
-    <inertial>
-      <origin xyz="-0.00000158645 0.00013373103 -0.00000005211" rpy="0 0 0" />
-      <mass value="${_mm_wheel_right_layout_mass}" />
-      <inertia ixx="0.0000194808016947012405396" ixy="-0.0000000001486557639223421" ixz="0.0000000000220590386899883"
-        iyy="0.0000338746969471223640442" iyz="-0.0000000000035285423048459" izz="0.0000194823343623401184082" />
-    </inertial>
-    <visual name="_mm_wheel_right_layout_visual">
-      <origin xyz="-0.05078998375 0.111 0.01800000048" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="${mesh_prefix}/_mm_wheel_right_layout.stl" scale="${scale}" />
-      </geometry>
-      <material name="default" />
-    </visual>
-    <collision name="_mm_wheel_right_layout_collision">
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <box size="0.06499992371 0.0263999939 0.06499986267" />
-      </geometry>
-    </collision>
-  </link>
-  <joint name="_mm_wheel_right_layout_joint" type="continuous">
-    <parent link="Octagonal_inspection_chassis" />
-    <child link="_mm_wheel_right_layout" />
-    <origin xyz="0.05078998375 -0.111 -0.06500000048" rpy="3.14159265359 0 0" />
-    <axis xyz="0 1 0" />
-  </joint>
+  <xacro:drive_wheel link="left_wheel_link" joint="base_left_wheel_joint" xyz="0 ${wheel_separation / 2} 0">
+    <visuals>
+      <visual>
+        <origin xyz="-0.05079 -0.111 0.065" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="file://$(find auto_dir_description)/meshes/_mm_wheel_left_layout.stl" scale="1 1 1"/>
+        </geometry>
+        <material name="grey"/>
+      </visual>
+    </visuals>
+  </xacro:drive_wheel>
 
-  <!-- Motor Mounts -->
-
-  <link name="BIN_02_MotorMount_FL">
-    <inertial>
-      <origin xyz="0.00001745932 0.00256807228 0.00950233141" rpy="0 0 0" />
-      <mass value="${BIN_02_MotorMount_FL_mass}" />
-      <inertia ixx="0.0000101389608900474872589" ixy="0.0000000239817829555799775" ixz="-0.0000000405269808292094991"
-        iyy="0.0000150930304197687034607" iyz="0.0000004510349922045432925" izz="0.0000131000632702314090729" />
-    </inertial>
-    <visual name="BIN_02_MotorMount_FL_visual">
-      <origin xyz="-0.05078729248 -0.075 0.008" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="${mesh_prefix}/BIN_02_MotorMount_FL.stl" scale="${scale}" />
-      </geometry>
-      <material name="default" />
-    </visual>
-    <collision name="BIN_02_MotorMount_FL_collision">
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <box size="0.06846034241 0.04 0.048" />
-      </geometry>
-    </collision>
-  </link>
-  <joint name="BIN_02_MotorMount_FL_joint" type="fixed">
-    <parent link="Octagonal_inspection_chassis" />
-    <child link="BIN_02_MotorMount_FL" />
-    <origin xyz="0.05078729248 0.075 -0.055" rpy="0 0 0" />
-  </joint>
-
-  <link name="BIN_03_MotorMount_FR">
-    <inertial>
-      <origin xyz="0.00001743522 -0.00256807674 0.00950232441" rpy="0 0 0" />
-      <mass value="${BIN_03_MotorMount_FR_mass}" />
-      <inertia ixx="0.0000101389567357752113342" ixy="-0.0000000239780243483303934" ixz="-0.0000000405210621099019498"
-        iyy="0.0000150930083332885837555" iyz="-0.0000004510338943418180346" izz="0.0000131000404697086524963" />
-    </inertial>
-    <visual name="BIN_03_MotorMount_FR_visual">
-      <origin xyz="-0.05078729248 0.075 0.008" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="${mesh_prefix}/BIN_03_MotorMount_FR.stl" scale="${scale}" />
-      </geometry>
-      <material name="default" />
-    </visual>
-    <collision name="BIN_03_MotorMount_FR_collision">
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <box size="0.06846034241 0.04 0.048" />
-      </geometry>
-    </collision>
-  </link>
-  <joint name="BIN_03_MotorMount_FR_joint" type="fixed">
-    <parent link="Octagonal_inspection_chassis" />
-    <child link="BIN_03_MotorMount_FR" />
-    <origin xyz="0.05078729248 -0.075 -0.055" rpy="0 0 0" />
-  </joint>
-
+  <xacro:drive_wheel link="right_wheel_link" joint="base_right_wheel_joint" xyz="0 ${-wheel_separation / 2} 0">
+    <visuals>
+      <visual>
+        <origin xyz="-0.05079 0.111 0.065" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="file://$(find auto_dir_description)/meshes/_mm_wheel_right_layout.stl" scale="1 1 1"/>
+        </geometry>
+        <material name="grey"/>
+      </visual>
+    </visuals>
+  </xacro:drive_wheel>
 </robot>

@@ -1,89 +1,48 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- base_footprint sits on the ground; base_link is the robot body -->
+  <!-- One mesh visual. -->
+  <xacro:macro name="base_visual" params="name mesh xyz rpy material">
+    <visual name="${name}">
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <geometry>
+        <mesh filename="file://$(find auto_dir_description)/meshes/${mesh}" scale="1 1 1"/>
+      </geometry>
+      <material name="${material}"/>
+    </visual>
+  </xacro:macro>
 
-  <link name="base_footprint" />
+  <link name="base_footprint"/>
+
+  <link name="base_link">
+    <!-- Combined inertial of every part below -->
+    <inertial>
+      <origin xyz="-0.051505 -0.000092 0.076802" rpy="0 0 0"/>
+      <mass value="0.7444"/>
+      <inertia ixx="0.004324" iyy="0.004612" izz="0.006395" ixy="0.000004324" ixz="-0.00002181" iyz="0.000003149"/>
+    </inertial>
+    <xacro:base_visual name="octagonal_inspection_chassis" mesh="octagonal_inspection_chassis.stl" xyz="-0.05079 0 0.065" rpy="0 0 0" material="grey"/>
+    <xacro:base_visual name="octagonal_service_cover_with_projecting_roof_edge" mesh="octagonal_service_cover_with_projecting_roof_edge.stl" xyz="-0.05079 0 0.065" rpy="0 0 0" material="grey"/>
+    <xacro:base_visual name="octagonal_deck_with_overlapping_drip_skirt" mesh="octagonal_deck_with_overlapping_drip_skirt.stl" xyz="-0.05079 0 0.065" rpy="0 0 0" material="grey"/>
+    <xacro:base_visual name="bin_02_motormount_fl" mesh="bin_02_motormount_fl.stl" xyz="-0.05079 0 0.065" rpy="0 0 0" material="grey"/>
+    <xacro:base_visual name="bin_03_motormount_fr" mesh="bin_03_motormount_fr.stl" xyz="-0.05079 0 0.065" rpy="0 0 0" material="grey"/>
+    <xacro:base_visual name="w420_ball_caster_supplied_step" mesh="w420_ball_caster_supplied_step.stl" xyz="-0.05079 0 0.065" rpy="0 0 0" material="grey"/>
+    <xacro:base_visual name="v3_style_caster_mount_fitted_to_w420" mesh="v3_style_caster_mount_fitted_to_w420.stl" xyz="-0.05079 0 0.065" rpy="0 0 0" material="grey"/>
+    <xacro:base_visual name="dreame_lds_plate_supplied_step_hole_pattern" mesh="dreame_lds_plate_supplied_step_hole_pattern.stl" xyz="-0.05079 0 0.065" rpy="0 0 0" material="grey"/>
+    <xacro:base_visual name="dreamelds_2" mesh="dreamelds_2.stl" xyz="-0.05079 0 0.065" rpy="0 0 0" material="grey"/>
+
+    <!-- Collision kept simple: a box around the body -->
+    <collision>
+      <origin xyz="-0.05079 0 0.096" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.214 0.208 0.124"/>
+      </geometry>
+    </collision>
+  </link>
+
   <joint name="base_footprint_joint" type="fixed">
-    <parent link="base_footprint" />
-    <child link="Octagonal_inspection_chassis" />
-    <origin xyz="0 0 0" rpy="0 0 0" />
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
   </joint>
-
-  <link name="Octagonal_inspection_chassis">
-    <inertial>
-      <origin xyz="-0.00000554286 0.00002933278 -0.01421982468" rpy="0 0 0" />
-      <mass value="${Octagonal_inspection_chassis_mass}" />
-      <inertia ixx="0.0015275418177565920410156" ixy="-0.0000008571532577619526386"
-        ixz="-0.0000002265495691636525989" iyy="0.0016575954131242353515625" iyz="0.0000001203555851159259528"
-        izz="0.0029549417436531005859375" />
-    </inertial>
-    <visual name="Octagonal_inspection_chassis_visual">
-      <origin xyz="0 0 -0.047" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="${mesh_prefix}/Octagonal_inspection_chassis.stl" scale="${scale}" />
-      </geometry>
-      <material name="default" />
-    </visual>
-    <collision name="Octagonal_inspection_chassis_collision">
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <box size="0.206 0.2 0.062" />
-      </geometry>
-    </collision>
-  </link>
-
-  <link name="Octagonal_service_cover_with_projecting_roof_edge">
-    <inertial>
-      <origin xyz="-0.00129910941 -0.00046143565 0.00852465101" rpy="0 0 0" />
-      <mass value="${Octagonal_service_cover_with_projecting_roof_edge_mass}" />
-      <inertia ixx="0.0007426952700377515869141" ixy="0.000005208195678570148468" ixz="-0.0000019512042894255459309"
-        iyy="0.0007931072218634862060547" iyz="-0.0000008478865311748096943" izz="0.0015021906635568205566406" />
-    </inertial>
-    <visual name="Octagonal_service_cover_with_projecting_roof_edge_visual">
-      <origin xyz="0 0 -0.0975" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="${mesh_prefix}/Octagonal_service_cover_with_projecting_roof_edge.stl"
-          scale="${scale}" />
-      </geometry>
-      <material name="default" />
-    </visual>
-    <collision name="Octagonal_service_cover_with_projecting_roof_edge_collision">
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <box size="0.208 0.202 0.033" />
-      </geometry>
-    </collision>
-  </link>
-  <joint name="Octagonal_service_cover_with_projecting_roof_edge_joint" type="fixed">
-    <parent link="Octagonal_inspection_chassis" />
-    <child link="Octagonal_service_cover_with_projecting_roof_edge" />
-    <origin xyz="0 0 0.0505" rpy="0 0 0" />
-  </joint>
-
-  <link name="Octagonal_deck_with_overlapping_drip_skirt">
-    <inertial>
-      <origin xyz="-0.00200911969 0 -0.00098056889" rpy="0 0 0" />
-      <mass value="${Octagonal_deck_with_overlapping_drip_skirt_mass}" />
-      <inertia ixx="0.0005690116258245833740234" ixy="0.0000000000000000000029196" ixz="0.0000012917236011896309853"
-        iyy="0.0006247117414282354736328" iyz="0.0000000000000000000004923" izz="0.0011923654385640375976563" />
-    </inertial>
-    <visual name="Octagonal_deck_with_overlapping_drip_skirt_visual">
-      <origin xyz="0 0 -0.08" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="${mesh_prefix}/Octagonal_deck_with_overlapping_drip_skirt.stl" scale="${scale}" />
-      </geometry>
-      <material name="default" />
-    </visual>
-    <collision name="Octagonal_deck_with_overlapping_drip_skirt_collision">
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <box size="0.214 0.208 0.018" />
-      </geometry>
-    </collision>
-  </link>
-  <joint name="Octagonal_deck_with_overlapping_drip_skirt_joint" type="fixed">
-    <parent link="Octagonal_inspection_chassis" />
-    <child link="Octagonal_deck_with_overlapping_drip_skirt" />
-    <origin xyz="0 0 0.033" rpy="0 0 0" />
-  </joint>
-
 </robot>

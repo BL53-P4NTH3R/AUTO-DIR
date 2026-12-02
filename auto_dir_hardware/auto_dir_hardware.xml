@@ -1,0 +1,9 @@
+<library path="auto_dir_hardware">
+  <class name="auto_dir_hardware/AutoDirSystem"
+         type="auto_dir_hardware::AutoDirSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      AUTO-DIR's two drive wheels through the Arduino Nano (firmware v2), over MBP v1 on USB serial.
+    </description>
+  </class>
+</library>

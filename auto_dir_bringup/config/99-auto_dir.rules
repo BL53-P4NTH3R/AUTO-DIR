@@ -1,0 +1,2 @@
+
+KERNEL=="ttyAMA0", SYMLINK+="auto_dir_arduino", MODE="0660", GROUP="dialout"

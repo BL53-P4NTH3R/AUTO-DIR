@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Casters: fixed joint and a sphere collision; they slide (see the gazebo xacro) -->
+  <link name="caster_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.001988"/>
+      <inertia ixx="4.854e-8" iyy="4.849e-8" izz="4.816e-8" ixy="3.473e-11" ixz="0" iyz="0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.086 0 0.0896" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find auto_dir_description)/meshes/w420_ball_caster_supplied_step_2.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.0079"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="caster_joint" type="fixed">
+    <origin xyz="-0.13679 0 -0.0246" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="caster_link"/>
+  </joint>
+
+</robot>

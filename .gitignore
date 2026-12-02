@@ -12,3 +12,7 @@ software/ros2_ws/log/
 # Local secrets & environment files
 .env
 .vscode/mcp.json
+# colcon
+build/
+install/
+log/
