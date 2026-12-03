@@ -49,6 +49,20 @@ Robot on a box, wheels off the ground, battery charged, for every step that turn
 **Send back** (so the repo can be filled in): the bench printout (CPR and direction flags), autotune's last lines
 (gains, `max_wheel_speed`, limits), the robot's weight, and the measured wheel separation (tyre centre to tyre centre).
 
+### SLAM and Nav2 (on the laptop)
+
+The Pi runs `real_robot.launch.py` (wheels, `/odom`, TF, `/scan`); the laptop runs the mapping and navigation.
+Both on the same network and `ROS_DOMAIN_ID`, and no `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`. On the laptop,
+build `auto_dir_bringup` and `auto_dir_description` (needs `slam_toolbox` and `nav2_bringup`), then from a sourced terminal:
+
+    ros2 launch auto_dir_bringup slam_nav.launch.py              # SLAM + Nav2 + RViz: set goals with "Nav2 Goal"
+    ros2 launch auto_dir_bringup slam_nav.launch.py nav:=false   # mapping only: drive with teleop (stamped:=true)
+    ros2 run nav2_map_server map_saver_cli -f ~/maps/room     # save the map
+
+The launch loads the installed Nav2 and slam_toolbox defaults and puts `config/auto_dir_nav2.yaml` and
+`config/auto_dir_slam.yaml` on top (footprint, speeds, stamped `cmd_vel`); the merged files go to `~/.ros/`. On Nav2
+versions whose `navigation_launch.py` no longer starts a lifecycle manager (Lyrical), the launch starts one.
+
 ### Notes on this restructure
 
 - **Model:** regenerated from the previous URDF Forge model (same meshes). Fixed parts are now visuals on `base_link`; the links are `base_footprint`, `base_link`, `left_wheel_link`, `right_wheel_link`, `caster_link`, `lidar_link`. Anything that used the old CAD frame names (`Octagonal_inspection_chassis`, `_mm_wheel_*`) must use these.

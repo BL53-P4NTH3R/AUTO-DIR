@@ -48,6 +48,19 @@ def merged_params(default_file, ours_file, out_name):
     return out
 
 
+def nav2_manager(context):
+    """Newer Nav2 (Lyrical on) no longer starts a lifecycle manager in navigation_launch.py: bringup_launch.py does.
+    Start one here in that case. Older Nav2 (Jazzy) has no get_lifecycle_nodes and starts its own."""
+    try:
+        from nav2_bringup.navigation_launch import get_lifecycle_nodes
+    except ImportError:
+        return []
+    return [Node(package='nav2_lifecycle_manager', executable='lifecycle_manager', name='lifecycle_manager_navigation',
+                 output='screen',
+                 parameters=[{'use_sim_time': False, 'autostart': True,
+                              'node_names': list(get_lifecycle_nodes(context))}])]
+
+
 def setup(context):
     ours = os.path.join(get_package_share_directory('auto_dir_bringup'), 'config')
     slam_share = get_package_share_directory('slam_toolbox')
@@ -66,7 +79,8 @@ def setup(context):
                     TimerAction(period=5.0, actions=[IncludeLaunchDescription(
                         PythonLaunchDescriptionSource(os.path.join(nav_share, 'launch', 'navigation_launch.py')),
                         launch_arguments={'params_file': nav_params, 'use_sim_time': 'false', 'autostart': 'true',
-                                          'use_keepout_zones': 'False', 'use_speed_zones': 'False'}.items())])]
+                                          'use_keepout_zones': 'False', 'use_speed_zones': 'False'}.items())]
+                        + nav2_manager(context))]
     if LaunchConfiguration('rviz').perform(context).lower() in ('true', '1'):
         actions.append(Node(package='rviz2', executable='rviz2', output='screen',
                             arguments=['-d', os.path.join(nav_share, 'rviz', 'nav2_default_view.rviz')]))

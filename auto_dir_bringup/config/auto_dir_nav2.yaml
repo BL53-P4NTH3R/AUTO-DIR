@@ -17,6 +17,10 @@ controller_server:
       ax_max: 0.5
       ax_min: -0.5
       az_max: 2.0
+      CostCritic:                       # check the real footprint (set below), not a circle
+        consider_footprint: true
+      TrajectoryValidator:
+        consider_footprint: true
 
 local_costmap:
   local_costmap:

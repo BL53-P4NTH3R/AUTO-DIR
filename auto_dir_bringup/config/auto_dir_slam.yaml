@@ -9,7 +9,8 @@ slam_toolbox:
     map_frame: map
     base_frame: base_footprint
     scan_topic: /scan
-    max_laser_range: 8.0              # Camsense X1
+    min_laser_range: 0.1              # Camsense X1: 0.08 to 8 m
+    max_laser_range: 8.0
     resolution: 0.05
     minimum_travel_distance: 0.2      # the robot is slow: add scans more often
     minimum_travel_heading: 0.2
