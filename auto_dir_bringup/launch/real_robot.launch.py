@@ -8,6 +8,7 @@ from launch.event_handlers import OnProcessStart
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
+from ament_index_python.packages import PackageNotFoundError, get_package_share_directory
 
 import xacro
 
@@ -47,12 +48,43 @@ def setup(context):
                arguments=['diff_drive_controller', '--switch-timeout', '30', '--param-file', controllers,
                           '--controller-ros-args',
                           '-r /diff_drive_controller/cmd_vel:=/cmd_vel -r /diff_drive_controller/odom:=/odom'])
-    return [LogInfo(msg=f'AUTO-DIR Nano on {device} ({how})'), rsp, control,
-            RegisterEventHandler(OnProcessStart(target_action=control, on_start=[jsb, ddc]))]
+    actions = [LogInfo(msg=f'AUTO-DIR Nano on {device} ({how})'), rsp, control,
+               RegisterEventHandler(OnProcessStart(target_action=control, on_start=[jsb, ddc]))]
+    return actions + lidar(context, device)
+
+def lidar(context, nano_device):
+    """Camsense X1 on USB: /scan in lidar_link. Skipped, with a message, if it can't start."""
+    if LaunchConfiguration('lidar').perform(context).lower() not in ('true', '1'):
+        return []
+    port = LaunchConfiguration('lidar_port').perform(context)
+    if port == 'auto':
+        # the udev name if the rule is installed, else the first USB serial port that isn't the Nano's
+        nano = os.path.realpath(nano_device)
+        found = [p for p in ['/dev/auto_dir_lidar'] + sorted(glob.glob('/dev/ttyUSB*'))
+                 if os.path.exists(p) and os.path.realpath(p) != nano]
+        if not found:
+            return [LogInfo(msg='Lidar: no USB serial port besides the Nano\'s, no /scan. Is the lidar plugged in?')]
+        port = found[0]
+    if not os.path.exists(port):
+        return [LogInfo(msg=f'Lidar: {port} not found, no /scan. Install 99-auto_dir.rules, or give lidar_port:=...')]
+    if os.path.realpath(port) == os.path.realpath(nano_device):
+        return [LogInfo(msg=f'Lidar: {port} is the Nano\'s port, no /scan. Give lidar_port:=...')]
+    try:
+        share = get_package_share_directory('camsense_x1_ros2')
+    except PackageNotFoundError:
+        return [LogInfo(msg='Lidar: camsense_x1_ros2 is not built in this workspace, no /scan.')]
+    return [LogInfo(msg=f'Lidar on {port}'),
+            Node(package='camsense_x1_ros2', executable='camsense_x1_node', name='camsense_x1', output='screen',
+                 parameters=[os.path.join(share, 'config', 'camsense_x1.yaml'),
+                             {'port': port, 'frame_id': 'lidar_link', 'topic': 'scan'}])]
 
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('device', default_value='auto',
                               description='Serial device of the Nano, or auto (Pi UART first, then USB)'),
+        DeclareLaunchArgument('lidar', default_value='true', description='Start the Camsense X1 lidar (/scan)'),
+        DeclareLaunchArgument('lidar_port', default_value='auto',
+                              description='Serial device of the lidar, or auto (/dev/auto_dir_lidar from the udev rule in '
+                                          'config/99-auto_dir.rules, else the first /dev/ttyUSB* that is not the Nano)'),
         OpaqueFunction(function=setup),
     ])
