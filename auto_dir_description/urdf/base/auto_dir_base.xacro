@@ -6,7 +6,7 @@
     <visual name="${name}">
       <origin xyz="${xyz}" rpy="${rpy}"/>
       <geometry>
-        <mesh filename="file://$(find auto_dir_description)/meshes/${mesh}" scale="1 1 1"/>
+        <mesh filename="package://auto_dir_description/meshes/${mesh}" scale="1 1 1"/>
       </geometry>
       <material name="${material}"/>
     </visual>

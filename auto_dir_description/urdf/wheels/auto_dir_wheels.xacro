@@ -31,7 +31,7 @@
       <visual>
         <origin xyz="-0.05079 -0.111 0.065" rpy="0 0 0"/>
         <geometry>
-          <mesh filename="file://$(find auto_dir_description)/meshes/_mm_wheel_left_layout.stl" scale="1 1 1"/>
+          <mesh filename="package://auto_dir_description/meshes/_mm_wheel_left_layout.stl" scale="1 1 1"/>
         </geometry>
         <material name="grey"/>
       </visual>
@@ -43,7 +43,7 @@
       <visual>
         <origin xyz="-0.05079 0.111 0.065" rpy="0 0 0"/>
         <geometry>
-          <mesh filename="file://$(find auto_dir_description)/meshes/_mm_wheel_right_layout.stl" scale="1 1 1"/>
+          <mesh filename="package://auto_dir_description/meshes/_mm_wheel_right_layout.stl" scale="1 1 1"/>
         </geometry>
         <material name="grey"/>
       </visual>

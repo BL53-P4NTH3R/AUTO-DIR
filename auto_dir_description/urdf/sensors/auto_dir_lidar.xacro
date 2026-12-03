@@ -9,7 +9,7 @@
     <visual>
       <origin xyz="0 -0.000005 -0.0965" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="file://$(find auto_dir_description)/meshes/dreamelds.stl" scale="1 1 1"/>
+        <mesh filename="package://auto_dir_description/meshes/dreamelds.stl" scale="1 1 1"/>
       </geometry>
       <material name="grey"/>
     </visual>

@@ -10,7 +10,7 @@
     <visual>
       <origin xyz="0.086 0 0.0896" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="file://$(find auto_dir_description)/meshes/w420_ball_caster_supplied_step_2.stl" scale="1 1 1"/>
+        <mesh filename="package://auto_dir_description/meshes/w420_ball_caster_supplied_step_2.stl" scale="1 1 1"/>
       </geometry>
       <material name="grey"/>
     </visual>
