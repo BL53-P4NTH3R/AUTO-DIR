@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta id="theme-color" name="theme-color" content="#f2f7f4">
+    <meta name="description" content="Offline-first inspection console for the AUTO-DIR drainage rover.">
+    <link rel="manifest" href="/assets/manifest.webmanifest">
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/assets/styles.css">
+    <title>AUTO-DIR | Inspection console</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="AUTO-DIR home">
+          <span class="brand-mark">AD</span>
+          <span><strong>AUTO-DIR</strong><small>FIELD INSPECTION</small></span>
+        </a>
+        <div class="topbar-right">
+          <span id="network-status" class="status-chip muted"><span class="status-dot"></span>APP STARTING</span>
+          <button id="theme-toggle" class="button button-quiet theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+            <span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label">Dark theme</span>
+          </button>
+          <button id="connect-button" class="button button-quiet" type="button">Connect rover</button>
+          <button id="saved-button" class="button button-quiet" type="button">Saved inspections <span id="saved-count" class="count-pill">0</span></button>
+          <button id="install-button" class="button button-quiet hidden" type="button">Install app</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow">DRAINAGE OPERATIONS / LOCAL CONSOLE</p>
+            <h1>Inspection workspace</h1>
+            <p class="subheading">Capture what the rover sees. All inspection records stay on this device until you export them.</p>
+          </div>
+          <div class="heading-meta">
+            <span class="offline-label"><span class="status-dot"></span><span id="storage-status">OFFLINE-READY</span></span>
+            <span id="clock-label" class="clock-label">--:--:--</span>
+          </div>
+        </section>
+
+        <section class="session-bar panel">
+          <div class="session-fields">
+            <label>
+              <span>Inspection name</span>
+              <input id="inspection-name" maxlength="80" placeholder="e.g. North culvert — downstream run">
+            </label>
+            <label>
+              <span>Site / zone</span>
+              <input id="site-name" maxlength="100" placeholder="Site or drainage zone">
+            </label>
+            <label>
+              <span>Access point</span>
+              <input id="access-point" maxlength="80" placeholder="Manhole, inlet, or landmark">
+            </label>
+          </div>
+          <div class="session-actions">
+            <span id="inspection-state" class="session-state">NO ACTIVE INSPECTION</span>
+            <button id="start-button" class="button button-primary" type="button">Start inspection</button>
+            <button id="finish-button" class="button button-danger hidden" type="button">Finish</button>
+          </div>
+        </section>
+
+        <section class="dashboard-grid">
+          <div class="main-column">
+            <section class="panel camera-panel">
+              <div class="panel-heading">
+                <div><p class="eyebrow">ROVER CAMERA</p><h2>Live view</h2></div>
+                <div class="camera-heading-right">
+                  <span id="camera-indicator" class="status-chip muted"><span class="status-dot"></span>NO CAMERA</span>
+                  <span id="recording-indicator" class="recording-indicator hidden"><span></span>RECORDING</span>
+                </div>
+              </div>
+              <div class="camera-stage">
+                <canvas id="camera-canvas" aria-label="Rover camera preview"></canvas>
+                <div id="camera-placeholder" class="camera-placeholder">
+                  <span class="camera-icon">◉</span>
+                  <strong>Camera feed not available</strong>
+                  <span>Connect the rover and publish compressed images to the configured camera topic.</span>
+                </div>
+                <div class="camera-overlay"><span>LIVE</span><span id="camera-age">WAITING FOR VIDEO</span></div>
+              </div>
+              <div class="camera-toolbar">
+                <div><span class="eyebrow">VIDEO</span><span id="video-state">Inspection recording is idle</span></div>
+                <button id="snapshot-button" class="button button-quiet" type="button" disabled>Capture evidence</button>
+              </div>
+            </section>
+
+            <section class="panel route-panel">
+              <div class="panel-heading">
+                <div><p class="eyebrow">ROUTE TRACE</p><h2>Position since start</h2></div>
+                <div class="route-reading"><strong id="route-distance">0.0 m</strong><span>estimated odometry</span></div>
+              </div>
+              <div class="route-stage">
+                <svg id="route-map" viewBox="0 0 640 220" role="img" aria-label="Estimated rover route from inspection start"></svg>
+                <div id="route-placeholder" class="route-placeholder">Route appears when odometry is available.</div>
+              </div>
+              <p class="hint">Relative route from the inspection start; wheel odometry may drift. Use a manhole or site landmark for field location.</p>
+            </section>
+
+            <section class="panel annotation-panel">
+              <div class="panel-heading">
+                <div><p class="eyebrow">HUMAN REVIEW</p><h2>Mark an observation</h2></div>
+                <span class="human-reviewed"><span class="status-dot"></span>OPERATOR CONFIRMED</span>
+              </div>
+              <form id="observation-form" class="observation-form">
+                <label><span>Issue type</span>
+                  <select id="issue-type">
+                    <option value="obstruction">Obstruction / debris</option>
+                    <option value="sediment">Sediment / silt</option>
+                    <option value="crack">Crack / structural damage</option>
+                    <option value="root_intrusion">Root intrusion</option>
+                    <option value="standing_water">Standing water</option>
+                    <option value="other">Other observation</option>
+                  </select>
+                </label>
+                <label><span>Severity</span>
+                  <select id="issue-severity">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="critical">Critical</option>
+                  </select>
+                </label>
+                <label class="observation-notes"><span>What do you see?</span>
+                  <textarea id="issue-notes" maxlength="1200" rows="2" placeholder="Describe the visible condition. Keep assessment human-reviewed."></textarea>
+                </label>
+                <div class="observation-footer">
+                  <span id="observation-position" class="hint">Position unavailable</span>
+                  <button class="button button-primary" type="submit">Add observation</button>
+                </div>
+              </form>
+              <div id="observation-list" class="observation-list"></div>
+            </section>
+          </div>
+
+          <aside class="side-column">
+            <section class="panel rover-panel">
+              <div class="panel-heading"><div><p class="eyebrow">ROVER STATUS</p><h2>Telemetry</h2></div></div>
+              <div class="telemetry-grid">
+                <div class="telemetry-card"><span>Drive link</span><strong id="drive-link">WAITING</strong></div>
+                <div class="telemetry-card"><span>Battery</span><strong id="battery-value">N/A</strong></div>
+                <div class="telemetry-card"><span>Linear speed</span><strong id="speed-value">N/A</strong></div>
+                <div class="telemetry-card"><span>Heading</span><strong id="heading-value">N/A</strong></div>
+              </div>
+              <p id="telemetry-note" class="hint">Unavailable readings are shown as N/A, never estimated.</p>
+            </section>
+
+            <section class="panel controls-panel">
+              <div class="panel-heading"><div><p class="eyebrow">MANUAL CONTROL</p><h2>Drive</h2></div><span class="hint">Hold to move</span></div>
+              <div class="speed-control">
+                <label for="speed-limit">Command speed</label>
+                <output id="speed-label" for="speed-limit">55%</output>
+                <input id="speed-limit" type="range" min="15" max="100" value="55">
+              </div>
+              <div class="drive-pad" aria-label="Hold a direction to move the rover">
+                <button class="drive-button forward" data-drive="forward" type="button" aria-label="Drive forward">↑</button>
+                <button class="drive-button left" data-drive="left" type="button" aria-label="Turn left">←</button>
+                <button class="drive-button stop" id="stop-button" type="button" aria-label="Stop rover">STOP</button>
+                <button class="drive-button right" data-drive="right" type="button" aria-label="Turn right">→</button>
+                <button class="drive-button reverse" data-drive="reverse" type="button" aria-label="Drive in reverse">↓</button>
+              </div>
+              <p class="safety-note">Commands are limited to the configured rover speeds. Releasing a control sends stop; a 350 ms bridge watchdog stops stale commands.</p>
+            </section>
+
+            <section class="panel saved-panel">
+              <div class="panel-heading"><div><p class="eyebrow">ON THIS DEVICE</p><h2>Recent inspections</h2></div><button id="export-all-button" class="text-button" type="button">Export / backup</button></div>
+              <div id="saved-list" class="saved-list"><p class="empty-state">No saved inspections yet.</p></div>
+            </section>
+
+            <section class="panel connection-panel">
+              <div class="panel-heading"><div><p class="eyebrow">EDGE BRIDGE</p><h2>Connection</h2></div></div>
+              <p class="hint">The app works offline. Connect only on the rover's trusted local network to enable live telemetry, camera and drive.</p>
+              <form id="token-form" class="token-form">
+                <label for="operator-token">Operator access token</label>
+                <div class="token-row"><input id="operator-token" type="password" autocomplete="current-password" placeholder="Token from rover service startup"><button class="button button-quiet" type="submit">Connect</button></div>
+              </form>
+              <button id="disconnect-button" class="text-button hidden" type="button">Disconnect rover</button>
+            </section>
+          </aside>
+        </section>
+
+        <section id="replay-panel" class="panel replay-panel hidden">
+          <div class="panel-heading"><div><p class="eyebrow">INSPECTION REPLAY</p><h2 id="replay-title">Saved inspection</h2></div><button id="close-replay" class="button button-quiet" type="button">Close replay</button></div>
+          <video id="replay-video" controls playsinline></video>
+          <div id="replay-events" class="replay-events"></div>
+        </section>
+      </main>
+      <footer><span>AUTO-DIR / FIELD SOFTWARE</span><span>Offline-first · Human-reviewed · Odometry is approximate</span></footer>
+    </div>
+    <dialog id="saved-dialog" class="saved-dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">LOCAL RECORDS</p><h2>Saved inspections</h2></div><button id="close-saved" class="button button-quiet" type="button">Close</button></div>
+      <div id="dialog-saved-list" class="saved-list"></div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>

@@ -17,6 +17,7 @@ The repository supports both Gazebo Harmonic simulation and operation on a real 
 - Gazebo Harmonic simulation
 - Persistent Arduino PID gains stored in EEPROM
 - Udev rules for stable Nano and lidar device names
+- Offline-first browser operator console with inspection recording, annotations, replay and reports
 
 ## Repository layout
 
@@ -25,6 +26,7 @@ The repository supports both Gazebo Harmonic simulation and operation on a real 
 | `auto_dir_description/` | Robot URDF/xacro model, meshes, Gazebo plugins, lidar model, wheel geometry and controller parameters |
 | `auto_dir_hardware/` | `auto_dir_hardware/AutoDirSystem` `ros2_control` plugin for serial communication with the Nano |
 | `auto_dir_bringup/` | Launch files and configuration for the real robot, SLAM and Nav2 |
+| `auto_dir_operator/` | Authenticated edge bridge and installable offline browser operator app |
 | `firmware/auto_dir_arduino/` | Arduino Nano firmware for motor control and wheel odometry |
 | `auto_dir_CAD/` | FreeCAD source and STEP/STL exports for the mechanical chassis |
 
@@ -66,6 +68,29 @@ Camsense X1 -> /scan -> slam_toolbox -> map
 - `camsense_x1_ros2` for the real lidar
 
 The laptop and Raspberry Pi must use the same `ROS_DOMAIN_ID`. Do not set `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` when connecting the Pi and laptop over the network.
+
+## Operator application
+
+The `auto_dir_operator` package adds a browser-based field console. Inspections, route samples, evidence photos and camera recordings are stored in the operator device's browser; no cloud upload is performed. The app is designed for human review and shows N/A when optional camera or battery telemetry is not being published. Export a full per-inspection TAR backup to carry the metadata, photos and recorded video off the device.
+
+Build the package with the workspace, then launch it on the Pi after the real-robot driver:
+
+```bash
+ros2 launch auto_dir_operator operator.launch.py
+```
+
+The service binds to loopback by default. To allow a tablet/laptop on the rover LAN, configure a certificate trusted by that device and an operator token, then launch with:
+
+```bash
+export AUTO_DIR_OPERATOR_TOKEN='use-a-unique-high-entropy-token'
+export AUTO_DIR_OPERATOR_SSL_CERTFILE=/etc/auto-dir/tls/operator.crt
+export AUTO_DIR_OPERATOR_SSL_KEYFILE=/etc/auto-dir/tls/operator.key
+ros2 launch auto_dir_operator operator.launch.py host:=0.0.0.0 port:=8080
+```
+
+Open `https://<pi-address>:8080` on the operator device and enter the token. Non-loopback binds without TLS are rejected. Install/use the app once while connected so its service worker can cache the offline shell. Keep the token and TLS private key out of source control. The app currently expects `/odom`, `/cmd_vel`, `/camera/image_raw/compressed`, and optional `/battery_state`; override topics in `auto_dir_operator/config/operator.yaml` for actual sensors.
+
+See [documentation/software-architecture.md](documentation/software-architecture.md) for requirements, interfaces, safety constraints, deployment and acceptance checks.
 
 ## Build
 

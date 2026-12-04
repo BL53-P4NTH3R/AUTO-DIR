@@ -1,0 +1,9 @@
+auto_dir_operator_bridge:
+  ros__parameters:
+    cmd_vel_topic: /cmd_vel
+    odom_topic: /odom
+    battery_topic: /battery_state
+    camera_topic: /camera/image_raw/compressed
+    control_timeout_sec: 0.35
+    max_linear_m_s: 0.11
+    max_angular_rad_s: 0.95
