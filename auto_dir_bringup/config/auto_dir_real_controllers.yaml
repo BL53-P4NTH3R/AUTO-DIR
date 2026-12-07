@@ -1,0 +1,34 @@
+# Controllers for the REAL AUTO-DIR (hardware:=real).
+controller_manager:
+  ros__parameters:
+    update_rate: 50            # Hz; matches the Nano's PID and $S rate
+    use_sim_time: false        # real robot: wall-clock time (no /clock)
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+diff_drive_controller:
+  ros__parameters:
+    left_wheel_names: ["base_left_wheel_joint"]
+    right_wheel_names: ["base_right_wheel_joint"]
+
+    # Geometry: from the CAD (auto_dir_description/config/wheels/drive.yaml). TODO(group): measure the real robot (tyre centre to tyre centre; wheel radius under load) and keep both files in step.
+    wheel_separation: 0.222
+    wheel_radius: 0.0325
+
+    base_frame_id: base_footprint
+    odom_frame_id: odom
+    enable_odom_tf: true
+    position_feedback: true    # odometry from wheel positions (encoder counts), not velocities
+    cmd_vel_timeout: 0.5       # stop if /cmd_vel goes quiet (the Nano's own watchdog is 0.3 s)
+
+    # Limits from autotune (2 Dec 2026, --max-pwm 150): 3.4 rad/s x 0.0325 m = 0.11 m/s; angular = 0.11 / 0.111.
+    linear.x.max_velocity: 0.11
+    linear.x.min_velocity: -0.11
+    linear.x.max_acceleration: 0.4
+    angular.z.max_velocity: 0.95
+    angular.z.min_velocity: -0.95
+    angular.z.max_acceleration: 4.0

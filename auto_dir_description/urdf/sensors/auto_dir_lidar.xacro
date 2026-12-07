@@ -1,86 +1,44 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-
-  <link name="Dreame_LDS_plate_supplied_STEP_hole_pattern">
+  <link name="lidar_link">
     <inertial>
-      <origin xyz="-0.00031333239 0.00000530452 0.0009565053" rpy="0 0 0" />
-      <mass value="${Dreame_LDS_plate_supplied_STEP_hole_pattern_mass}" />
-      <inertia ixx="0.0000117051179141720485687" ixy="-0.0000000006354318032607735" ixz="0.0000000002753837853661744"
-        iyy="0.0000114758778723590869904" iyz="-0.0000000000046620735174462" izz="0.0000231465569217335929871" />
+      <origin xyz="0.000005 0.000088 0.003745" rpy="0 0 0"/>
+      <mass value="0.01156"/>
+      <inertia ixx="0.000003993" iyy="0.000003932" izz="0.000007064" ixy="-8.492e-10" ixz="1.294e-10" iyz="1.247e-8"/>
     </inertial>
-    <visual name="Dreame_LDS_plate_supplied_STEP_hole_pattern_visual">
-      <origin xyz="0 0 -0.1165" rpy="0 0 0" />
+    <visual>
+      <origin xyz="0 -0.000005 -0.0965" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="${mesh_prefix}/Dreame_LDS_plate_supplied_STEP_hole_pattern.stl"
-          scale="${scale}" />
+        <mesh filename="package://auto_dir_description/meshes/dreamelds.stl" scale="1 1 1"/>
       </geometry>
-      <material name="default" />
+      <material name="grey"/>
     </visual>
-    <collision name="Dreame_LDS_plate_supplied_STEP_hole_pattern_collision">
-      <origin xyz="0 0 0" rpy="0 0 0" />
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.082 0.082 0.005" />
+        <cylinder radius="0.032" length="0.021"/>
       </geometry>
     </collision>
   </link>
-  <joint name="Dreame_LDS_plate_supplied_STEP_hole_pattern_joint" type="fixed">
-    <parent link="Octagonal_inspection_chassis" />
-    <child link="Dreame_LDS_plate_supplied_STEP_hole_pattern" />
-    <origin xyz="0 0 0.0695" rpy="0 0 0" />
+
+  <joint name="lidar_joint" type="fixed">
+    <origin xyz="-0.05079 0.000005 0.1615" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
   </joint>
 
-  <link name="DreameLDS_2">
-    <inertial>
-      <origin xyz="0.00004003593 0.00003613687 0.00480679969" rpy="0 0 0" />
-      <mass value="${DreameLDS_2_mass}" />
-      <inertia ixx="0.0000037502812278656525612" ixy="0.0000000275142756269324832" ixz="-0.0000000123901746740924418"
-        iyy="0.0000036076791812356915474" iyz="-0.0000000006154125194230946" izz="0.0000064798245910357818604" />
-    </inertial>
-    <visual name="DreameLDS_2_visual">
-      <origin xyz="0 -0.00000540829 -0.1295" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="${mesh_prefix}/DreameLDS_2.stl" scale="${scale}" />
-      </geometry>
-      <material name="default" />
-    </visual>
-    <collision name="DreameLDS_2_collision">
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <box size="0.064 0.06398907471 0.021" />
-      </geometry>
-    </collision>
-  </link>
-  <joint name="DreameLDS_2_joint" type="fixed">
-    <parent link="Octagonal_inspection_chassis" />
-    <child link="DreameLDS_2" />
-    <origin xyz="0 0.00000540829 0.0825" rpy="0 0 0" />
-  </joint>
-
-  <link name="DreameLDS">
-    <inertial>
-      <origin xyz="0.00000535594 0.00008846231 0.00374476042" rpy="0 0 0" />
-      <mass value="${DreameLDS_mass}" />
-      <inertia ixx="0.000003992651519761654377" ixy="-0.0000000008492714767369871" ixz="0.0000000001293879438642974"
-        iyy="0.0000039317425243925905228" iyz="0.0000000124692575262069814" izz="0.000007064336355787569046" />
-    </inertial>
-    <visual name="DreameLDS_visual">
-      <origin xyz="0 -0.00000540733 -0.1435" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="${mesh_prefix}/DreameLDS.stl" scale="${scale}" />
-      </geometry>
-      <material name="default" />
-    </visual>
-    <collision name="DreameLDS_collision">
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <box size="0.064 0.06398907089 0.021" />
-      </geometry>
-    </collision>
-  </link>
-  <joint name="DreameLDS_joint" type="fixed">
-    <parent link="Octagonal_inspection_chassis" />
-    <child link="DreameLDS" />
-    <origin xyz="0 0.00000540733 0.0965" rpy="0 0 0" />
-  </joint>
-
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <always_on>true</always_on>
+      <update_rate>10</update_rate>
+      <visualize>false</visualize>
+      <lidar><scan><horizontal>
+        <samples>360</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle>
+      </horizontal></scan>
+      <range><min>0.12</min><max>12</max><resolution>0.01</resolution></range>
+      </lidar>
+      <topic>scan</topic>
+      <gz_frame_id>lidar_link</gz_frame_id>
+    </sensor>
+  </gazebo>
 </robot>

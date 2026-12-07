@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:macro name="auto_dir_wheel_joints">
+        <joint name="base_left_wheel_joint">
+            <command_interface name="velocity">
+                <param name="min">-10</param>
+                <param name="max">10</param>
+            </command_interface>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+
+        <joint name="base_right_wheel_joint">
+            <command_interface name="velocity">
+                <param name="min">-10</param>
+                <param name="max">10</param>
+            </command_interface>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+    </xacro:macro>
+
+    <xacro:if value="${hardware == 'sim'}">
+        <ros2_control name="auto_dir_sim_wheels" type="system">
+            <hardware>
+                <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+            </hardware>
+            <xacro:auto_dir_wheel_joints/>
+        </ros2_control>
+
+        <gazebo>
+            <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+                <parameters>$(arg controllers_file)</parameters>
+            </plugin>
+        </gazebo>
+    </xacro:if>
+
+    <xacro:if value="${hardware == 'real'}">
+        <!-- is_async: read()/write() run in their own thread, so serial I/O never delays the controller loop. -->
+        <ros2_control name="auto_dir_real_wheels" type="system" is_async="true">
+            <hardware>
+                <plugin>auto_dir_hardware/AutoDirSystem</plugin>
+                <param name="device">$(arg device)</param>
+                <param name="baud_rate">115200</param>
+                <param name="pid_rate">50</param>
+                <param name="left_wheel_joint">base_left_wheel_joint</param>
+                <param name="right_wheel_joint">base_right_wheel_joint</param>
+                <!-- From the group's own firmware; must equal LEFT/RIGHT_ENC_CPR in config.h. -->
+                <param name="cpr_left">3960</param>
+                <param name="cpr_right">3960</param>
+                <!-- Leave false: directions are fixed in config.h (bench tells you which flags to flip). -->
+                <param name="invert_left">false</param>
+                <param name="invert_right">false</param>
+                <!-- 70% of 4.89 rad/s, the speed at PWM 150 (autotune with the PWM capped at 150, 2 Dec 2026); raise after re-tuning without the cap. -->
+                <param name="max_wheel_speed">3.4</param>
+                <param name="stale_warn_ms">100</param>
+                <!-- Long enough to ride out a Nano reboot (bootloader + handshake). -->
+                <param name="stale_error_ms">2000</param>
+                <!-- No gain params: the gains autotune saved in the Nano's EEPROM are used. -->
+            </hardware>
+            <xacro:auto_dir_wheel_joints/>
+        </ros2_control>
+    </xacro:if>
+</robot>
